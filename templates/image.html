@@ -1,0 +1,5 @@
+{% if product.image %}
+  <img class="card-img-top product-image" src="{{ url_for('static', filename=product.image) if product.image.startswith('demo/') else url_for('uploaded', filename=product.image) }}" alt="{{ product.name }}">
+{% else %}
+  <div class="product-image bg-body-secondary d-flex align-items-center justify-content-center text-body-secondary">Sem imagem</div>
+{% endif %}

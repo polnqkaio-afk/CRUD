@@ -1,8 +1,51 @@
 {% extends 'base.html' %}
+{% block title %}Catálogo | Vende+{% endblock %}
 {% block content %}
-<h1>Catálogo Vende+</h1>
-<div class="card p-3 shadow-sm">
-  <h2 class="h5">Produto demonstrativo</h2>
-  <p>Em breve, os dados virão do banco.</p>
+<section class="p-4 mb-4 rounded-3 bg-success-subtle d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div>
+    <p class="text-success fw-semibold mb-1">CATÁLOGO DE PRODUTOS</p>
+    <h1 class="h2">Encontre seus produtos</h1>
+    <p class="mb-0">Consulte preços, categorias e disponibilidade.</p>
+  </div>
+  {% if session.admin %}<a class="btn btn-success" href="{{ url_for('edit') }}">+ Adicionar produto</a>{% endif %}
+</section>
+<form method="get" class="mb-3">
+  <label for="q" class="form-label">Buscar produtos</label>
+  <div class="input-group">
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Nome ou categoria">
+    <button class="btn btn-success">Buscar</button>
+    {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Limpar</a>{% endif %}
+  </div>
+</form>
+<p class="text-body-secondary">{{ total }} produto(s)</p>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+  {% for product in products %}
+    <div class="col">
+      <article class="card h-100 shadow-sm">
+        {% include 'image.html' %}
+        <div class="card-body d-flex flex-column">
+          <div><span class="badge text-bg-light mb-2">{{ product.category or 'Produto' }}</span></div>
+          <h2 class="h5">{{ product.name }}</h2>
+          <p class="fs-4 fw-bold text-success mb-1">{{ product.price|money }}</p>
+          <p class="text-body-secondary">{{ product.stock }} em estoque</p>
+          <div class="mt-auto d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-success" href="{{ url_for('detail', product_id=product.id) }}">Detalhes</a>
+            {% if session.admin %}<a class="btn btn-outline-secondary" href="{{ url_for('edit', product_id=product.id) }}">Editar</a>{% endif %}
+          </div>
+        </div>
+      </article>
+    </div>
+  {% else %}
+    <div class="col-12"><p class="alert alert-info">Nenhum produto encontrado.</p></div>
+  {% endfor %}
 </div>
+{% if pages > 1 %}
+<nav aria-label="Paginação do catálogo" class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, page=page-1) }}">Anterior</a></li>{% endif %}
+    <li class="page-item active"><span class="page-link" aria-current="page">{{ page }} de {{ pages }}</span></li>
+    {% if page < pages %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, page=page+1) }}">Próxima</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
 {% endblock %}

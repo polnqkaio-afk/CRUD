@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h2">Erro {{ error.code }}</h1>
+<p class="alert alert-warning">{{ error.description }}</p>
+<a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Voltar ao catálogo</a>
+{% endblock %}

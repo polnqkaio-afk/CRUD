@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h2 mb-3">{{ 'Editar produto' if product else 'Novo produto' }}</h1>
+<form class="card shadow-sm p-4 form-panel" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    {% for field, label, type in [('name','Nome','text'),('brand','Marca','text'),('category','Categoria','text'),('price','Preço (R$)','number'),('stock','Estoque','number'),('rating','Avaliação (0 a 5)','number')] %}
+      <div class="{{ 'col-12' if field == 'name' else 'col-md-6' }}">
+        <label class="form-label" for="{{ field }}">{{ label }}</label>
+        <input class="form-control" id="{{ field }}" name="{{ field }}" type="{{ type }}" value="{{ values.get(field,'') if values is not none else ((product[field] if product[field] is not none else '') if product else ('0' if field == 'stock' else '')) }}" {% if field in ['name','price','stock'] %}required{% endif %} {% if type == 'number' %}min="0" step="{{ '1' if field == 'stock' else '0.01' }}"{% if field == 'rating' %} max="5"{% endif %}{% else %}maxlength="200"{% endif %}>
+      </div>
+    {% endfor %}
+    <div class="col-12">
+      <label class="form-label" for="description">Descrição</label>
+      <textarea class="form-control" id="description" name="description" maxlength="5000" rows="4">{{ values.get('description','') if values is not none else (product.description if product else '') }}</textarea>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="image">Imagem (JPG, PNG ou WebP)</label>
+      <input class="form-control" id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+      {% if product and product.image %}<div class="form-check mt-2"><input class="form-check-input" id="remove_image" type="checkbox" name="remove_image" value="1"><label class="form-check-label" for="remove_image">Remover imagem atual</label></div>{% endif %}
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-4"><button class="btn btn-success">Salvar produto</button><a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Cancelar</a></div>
+</form>
+{% endblock %}

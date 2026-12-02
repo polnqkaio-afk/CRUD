@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h2">Excluir produto</h1>
+<div class="card p-4 form-panel">
+  <p class="alert alert-warning">Confirma a exclusão de <strong>{{ product.name }}</strong>? Esta ação não pode ser desfeita.</p>
+  <form method="post" class="d-flex flex-wrap gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-danger">Confirmar exclusão</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('detail', product_id=product.id) }}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h2">Administração</h1>
+<form method="post" class="card shadow-sm p-4 form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="password">Senha administrativa</label>
+  <input class="form-control mb-3" id="password" name="password" type="password" required autocomplete="current-password">
+  <button class="btn btn-success">Entrar</button>
+</form>
+{% endblock %}

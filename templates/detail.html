@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="btn btn-outline-secondary mb-3" href="{{ url_for('index') }}">Voltar ao catálogo</a>
+<article class="card shadow-sm">
+  <div class="row g-0 align-items-center">
+    <div class="col-md-5">{% include 'image.html' %}</div>
+    <div class="col-md-7 card-body p-4">
+      <span class="badge text-bg-light">{{ product.category or 'Produto' }}</span>
+      <h1 class="h2 mt-2">{{ product.name }}</h1>
+      <p class="fs-3 fw-bold text-success">{{ product.price|money }}</p>
+      <dl><dt>Marca</dt><dd>{{ product.brand or 'Não informada' }}</dd><dt>Estoque</dt><dd>{{ product.stock }}</dd><dt>Avaliação</dt><dd>{{ product.rating if product.rating is not none else 'Não informada' }}</dd></dl>
+      <p class="description">{{ product.description or 'Sem descrição.' }}</p>
+      {% if session.admin %}
+        <a class="btn btn-success" href="{{ url_for('edit', product_id=product.id) }}">Editar</a>
+        <a class="btn btn-outline-danger" href="{{ url_for('delete', product_id=product.id) }}">Excluir</a>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endblock %}

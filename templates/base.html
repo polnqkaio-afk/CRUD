@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="pt-
-BR">
-
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title%}Vende+{% endblock %}</title>
-    <link rel="stylesheet" href="https://cdn.jslivr.net/npm/boostrap@5.3.3/dis/css/boostrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vende+{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="d-flex flex-column min-vh-100 bg-body-tertiary">
   <nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark">
@@ -17,7 +15,15 @@ BR">
       <div class="collapse navbar-collapse" id="menu">
         <div class="navbar-nav ms-auto align-items-md-center gap-2">
           <a class="nav-link" href="{{ url_for('index') }}">Catálogo</a>
-
+          {% if session.admin %}
+            <a class="nav-link" href="{{ url_for('edit') }}">Novo produto</a>
+            <form method="post" action="{{ url_for('logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-outline-light btn-sm">Sair</button>
+            </form>
+          {% else %}
+            <a class="nav-link" href="{{ url_for('login') }}">Administração</a>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -30,7 +36,5 @@ BR">
   </main>
   <footer class="bg-dark text-light text-center py-3">Vende+ · Projeto didático de desenvolvimento web</footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    
 </body>
-
 </html>
