@@ -12,11 +12,25 @@
 <form method="get" class="mb-3">
   <label for="q" class="form-label">Buscar produtos</label>
   <div class="input-group">
-    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Nome ou categoria">
+    <input class="form-control" id="q" name="q" value="{{ q }}" maxlength="200" placeholder="Parte do nome, marca, categoria ou descrição">
     <button class="btn btn-success">Buscar</button>
-    {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Limpar</a>{% endif %}
+  </div>
+  <div class="row g-2 mt-1 align-items-end">
+    <div class="col-sm-4 col-md-3">
+      <label for="min_price" class="form-label">Preço mínimo</label>
+      <input class="form-control" id="min_price" name="min_price" type="number" min="0" step="0.01" value="{{ min_price }}">
+    </div>
+    <div class="col-sm-4 col-md-3">
+      <label for="max_price" class="form-label">Preço máximo</label>
+      <input class="form-control" id="max_price" name="max_price" type="number" min="0" step="0.01" value="{{ max_price }}">
+    </div>
+    <div class="col-sm-4 col-md-3 d-flex gap-2">
+      <button class="btn btn-success" type="submit">Aplicar filtros</button>
+      {% if q or min_price or max_price %}<a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Limpar</a>{% endif %}
+    </div>
   </div>
 </form>
+{% if filter_error %}<p class="alert alert-warning" role="alert">{{ filter_error }}</p>{% endif %}
 <p class="text-body-secondary">{{ total }} produto(s)</p>
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
   {% for product in products %}
@@ -42,9 +56,9 @@
 {% if pages > 1 %}
 <nav aria-label="Paginação do catálogo" class="mt-4">
   <ul class="pagination justify-content-center">
-    {% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, page=page-1) }}">Anterior</a></li>{% endif %}
+    {% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, min_price=min_price, max_price=max_price, page=page-1) }}">Anterior</a></li>{% endif %}
     <li class="page-item active"><span class="page-link" aria-current="page">{{ page }} de {{ pages }}</span></li>
-    {% if page < pages %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, page=page+1) }}">Próxima</a></li>{% endif %}
+    {% if page < pages %}<li class="page-item"><a class="page-link" href="{{ url_for('index', q=q, min_price=min_price, max_price=max_price, page=page+1) }}">Próxima</a></li>{% endif %}
   </ul>
 </nav>
 {% endif %}

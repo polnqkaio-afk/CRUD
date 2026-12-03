@@ -4,8 +4,9 @@ from pathlib import Path
 from uuid import uuid4
 from functools import wraps
 from io import BytesIO
+from decimal import Decimal
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for, send_from_directory
-from sqlalchemy import create_engine, select, func
+from sqlalchemy import create_engine, select, func, or_
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -62,6 +63,22 @@ def create_app(config=None):
             if not token or not secrets.compare_digest(token.encode(), supplied.encode()):
                 abort(400, 'Formulário expirado ou inválido.')
 
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'DENY')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        response.headers.setdefault(
+            'Content-Security-Policy',
+            "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; "
+            "style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        )
+        if app.config['SESSION_COOKIE_SECURE']:
+            response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        return response
+
     def admin_required(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
@@ -107,16 +124,46 @@ def create_app(config=None):
     @app.route('/')
     def index():
         q = request.args.get('q', '').strip()[:200]
+        min_price_raw = request.args.get('min_price', '').strip()
+        max_price_raw = request.args.get('max_price', '').strip()
         page = max(1, request.args.get('page', 1, type=int))
+        try:
+            min_price = Decimal(min_price_raw.replace(',', '.')) if min_price_raw else None
+            max_price = Decimal(max_price_raw.replace(',', '.')) if max_price_raw else None
+            for label, value in (('mínimo', min_price), ('máximo', max_price)):
+                if value is not None and (
+                    not value.is_finite()
+                    or value < 0
+                    or value > Decimal('9999999999.99')
+                    or value != value.quantize(Decimal('0.01'))
+                ):
+                    raise ValueError(f'Preço {label} inválido.')
+            if min_price is not None and max_price is not None and min_price > max_price:
+                raise ValueError('O preço mínimo não pode ser maior que o preço máximo.')
+        except (ValueError, ArithmeticError):
+            return render_template(
+                'index.html', products=[], q=q, page=1, pages=1, total=0,
+                min_price=min_price_raw, max_price=max_price_raw,
+                filter_error='Informe uma faixa de preços válida.',
+            ), 400
         with DB() as db:
             query = select(Product)
             if q:
-                query = query.where(Product.name.contains(q, autoescape=True) | Product.category.contains(q, autoescape=True))
+                fields = (Product.name, Product.brand, Product.category, Product.description)
+                for term in q.split():
+                    query = query.where(or_(*(field.contains(term, autoescape=True) for field in fields)))
+            if min_price is not None:
+                query = query.where(Product.price >= min_price)
+            if max_price is not None:
+                query = query.where(Product.price <= max_price)
             total = db.scalar(select(func.count()).select_from(query.subquery()))
             pages = max(1, (total + 11) // 12)
             page = min(page, pages)
             products = db.scalars(query.order_by(Product.id.desc()).offset((page-1)*12).limit(12)).all()
-        return render_template('index.html', products=products, q=q, page=page, pages=pages, total=total)
+        return render_template(
+            'index.html', products=products, q=q, page=page, pages=pages, total=total,
+            min_price=min_price_raw, max_price=max_price_raw, filter_error=None,
+        )
 
     @app.route('/produto/<int:product_id>')
     def detail(product_id):
@@ -197,7 +244,7 @@ def create_app(config=None):
     @app.errorhandler(400)
     @app.errorhandler(413)
     def error_page(error):
-        return render_template('error.html', error=error), error.code
+        return render_template('erro.html', error=error), error.code
 
     return app
 
